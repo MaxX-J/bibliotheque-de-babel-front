@@ -1,0 +1,32 @@
+# Vérifie chaque push sur main et chaque pull request : main doit toujours compiler.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Formatage (Prettier)
+        run: npm run format:check
+
+      - name: Compilation de production
+        run: npx ng build
+
+      # Les tests tournent dès qu'il en existe un (issue #18).
+      - name: Tests (Vitest)
+        if: hashFiles('src/**/*.spec.ts') != ''
+        run: npx ng test --watch=false
