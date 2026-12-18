@@ -1,59 +1,71 @@
-# BabelFront
+# La Bibliothèque de Babel : application web
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
+[![CI](https://github.com/MaxX-J/bibliotheque-de-babel-front/actions/workflows/ci.yml/badge.svg)](https://github.com/MaxX-J/bibliotheque-de-babel-front/actions/workflows/ci.yml)
 
-## Development server
+Le front de ma bibliothèque de Babel : on y lit les pages, on cherche un texte ici et sur tout le réseau, et un membre garde ses trouvailles (marque-pages, collections, annotations, liens courts).
 
-To start a local development server, run:
+Il parle à la **porte application** (`/api/v1/app`) du serveur Laravel : [MaxX-J/bibliotheque-de-babel](https://github.com/MaxX-J/bibliotheque-de-babel). Le contrat d'API (`openapi.yaml`, v1.1.0) est le même qu'en R5.06.
 
-```bash
-ng serve
-```
+Projet fil rouge BUT MMI 3, module R5.05 (développement front avancé).
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Technologies
 
-## Code scaffolding
+- Angular 22 (composants autonomes, signals, Signal Forms)
+- TypeScript 6
+- Tailwind CSS 4
+- Vitest pour les tests
+- Laravel Echo et pusher-js pour le temps réel (Laravel Reverb côté serveur)
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Prérequis
 
-```bash
-ng generate component component-name
-```
+| Outil         | Version                                | Vérifier                                     |
+| ------------- | -------------------------------------- | -------------------------------------------- |
+| Node.js       | 22.22 ou plus, ou 24.15 ou plus        | `node -v`                                    |
+| Angular CLI   | 22.3 ou plus                           | `ng version` (`npm install -g @angular/cli`) |
+| L'API Laravel | qui tourne sur `http://localhost:8000` | voir ci-dessous                              |
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+## Installer
 
 ```bash
-ng build
+git clone https://github.com/MaxX-J/bibliotheque-de-babel-front.git
+cd bibliotheque-de-babel-front
+npm install
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Lancer
 
-## Running unit tests
+1. **L'API**, dans le dossier du serveur Laravel (voir son README pour la première installation) :
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+   ```bash
+   php artisan serve                  # API sur http://localhost:8000
+   php artisan reverb:start --debug   # WebSocket sur le port 8081
+   php artisan queue:work             # recherche sur le réseau
+   ```
 
-```bash
-ng test
-```
+   Le serveur autorise déjà l'origine `http://localhost:4200` (variable `CORS_ALLOWED_ORIGINS` de son `.env`).
 
-## Running end-to-end tests
+2. **Le front**, dans ce dossier :
 
-For end-to-end (e2e) testing, run:
+   ```bash
+   ng serve
+   ```
 
-```bash
-ng e2e
-```
+   puis ouvrir <http://localhost:4200>.
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+## Commandes utiles
 
-## Additional Resources
+| Commande               | Rôle                                                       |
+| ---------------------- | ---------------------------------------------------------- |
+| `ng serve`             | serveur de développement, recharge à chaque enregistrement |
+| `ng build`             | compilation de production dans `dist/`                     |
+| `ng test`              | tests Vitest                                               |
+| `npm run format`       | formate le code (Prettier, classes Tailwind rangées)       |
+| `npm run format:check` | vérifie le formatage sans rien modifier, comme la CI       |
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Façon de travailler
+
+- **Issues** : chaque morceau de travail est écrit dans une [issue](https://github.com/MaxX-J/bibliotheque-de-babel-front/issues), rattachée au jalon _Rendu R5.05_ et étiquetée par priorité du cahier des charges (indispensable, important, bonus).
+- **Branches** : une branche par fonctionnalité (`feat/…`, `fix/…`, `docs/…`, `chore/…`, `ci/…`), jamais de travail direct sur `main`.
+- **Pull requests** : chaque branche arrive sur `main` par une pull request décrite, qui ferme son issue avec `Closes #12`. La CI vérifie formatage, compilation et tests avant la fusion.
+- **Commits** : petits, un changement par commit, au format `type: description` (`feat`, `fix`, `docs`, `style`, `test`, `chore`, `ci`).
+- **Rien de trop** : `node_modules`, `dist` et les fichiers `.env` sont ignorés depuis le premier commit. Aucun secret dans le front : tout ce qui part dans le navigateur est public (la clé Reverb l'est, le secret Reverb reste sur le serveur).
